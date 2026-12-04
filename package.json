@@ -32,7 +32,7 @@
     "clean": "node scripts/clean.mjs",
     "prebuild": "npm run clean",
     "build": "tsc -p tsconfig.json",
-    "test": "vitest run",
+    "test": "node scripts/run-tests.mjs",
     "prepack": "npm run build",
     "test:package": "node scripts/package-smoke.mjs"
   },
@@ -44,8 +44,9 @@
   },
   "devDependencies": {
     "@types/node": "^22.13.0",
+    "expect": "^30.5.2",
+    "jest-mock": "^30.5.2",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.3",
-    "vitest": "^3.2.7"
+    "typescript": "^5.7.3"
   }
 }

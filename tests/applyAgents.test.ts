@@ -1,7 +1,9 @@
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, it } from "node:test";
+import { expect } from "expect";
+import { ModuleMocker } from "jest-mock";
 import {
   ADAO_END_MARKER,
   ADAO_START_MARKER,
@@ -11,11 +13,13 @@ import {
   wrapManagedAgentsContent
 } from "../src/core/applyAgents.js";
 
+const mocks = new ModuleMocker(globalThis);
+
 const tempDirs: string[] = [];
 
 describe("applyAgents", () => {
   afterEach(async () => {
-    vi.restoreAllMocks();
+    mocks.restoreAllMocks();
     await Promise.all(
       tempDirs.splice(0).map((directory) =>
         fs.rm(directory, { recursive: true, force: true })
@@ -164,7 +168,7 @@ describe("applyAgents", () => {
     await fs.writeFile(agentsPath, previous, "utf8");
 
     const originalOpen = fs.open.bind(fs);
-    vi.spyOn(fs, "open").mockImplementationOnce(
+    mocks.spyOn(fs, "open").mockImplementationOnce(
       async (filePath, flags, mode) => {
         const handle = await originalOpen(filePath, flags, mode);
         const originalWriteFile = handle.writeFile.bind(handle);

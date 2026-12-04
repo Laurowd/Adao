@@ -1,18 +1,23 @@
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, it } from "node:test";
+import { expect } from "expect";
+import { ModuleMocker } from "jest-mock";
+import { testEach } from "./testEach.js";
 import {
   PackageJsonError,
   readPackageJson,
   type PackageJsonErrorKind
 } from "../src/core/readPackageJson.js";
 
+const mocks = new ModuleMocker(globalThis);
+
 const tempDirs: string[] = [];
 
 describe("readPackageJson", () => {
   afterEach(async () => {
-    vi.restoreAllMocks();
+    mocks.restoreAllMocks();
     await Promise.all(
       tempDirs.splice(0).map((directory) =>
         fs.rm(directory, { recursive: true, force: true })
@@ -70,7 +75,7 @@ describe("readPackageJson", () => {
     expect(error.cause).toBeInstanceOf(SyntaxError);
   });
 
-  it.each([
+  testEach([
     ["null", "null"],
     ["[]", "an array"],
     ['"package"', "string"],
@@ -89,7 +94,7 @@ describe("readPackageJson", () => {
     await expectPackageJsonError(fixture, "invalid-field", 'field "name"');
   });
 
-  it.each(["description", "packageManager"])(
+  testEach(["description", "packageManager"])(
     "rejects non-string %s",
     async (field) => {
       const fixture = await createFixture();
@@ -162,7 +167,7 @@ describe("readPackageJson", () => {
     const cause = Object.assign(new Error("permission denied"), {
       code: "EACCES"
     });
-    vi.spyOn(fs, "readFile").mockRejectedValueOnce(cause);
+    mocks.spyOn(fs, "readFile").mockRejectedValueOnce(cause);
 
     const error = await capturePackageJsonError(fixture);
 

@@ -1,7 +1,9 @@
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, it } from "node:test";
+import { expect } from "expect";
+import { testEach } from "./testEach.js";
 import { main } from "../src/cli.js";
 import type { ScanProjectOptions } from "../src/core/scanProject.js";
 
@@ -22,7 +24,7 @@ describe("cli", () => {
     );
   });
 
-  it.each(["--help", "-h"])("prints global help for %s", async (flag) => {
+  testEach(["--help", "-h"])("prints global help for %s", async (flag) => {
     const result = await runCli([flag]);
 
     expect(result).toMatchObject({ code: 0, stderr: "" });
@@ -33,7 +35,7 @@ describe("cli", () => {
     expect(result.stdout).toContain("adao apply <projectPath> [--yes]");
   });
 
-  it.each([
+  testEach([
     ["scan", "--json"],
     ["doctor", "--json"],
     ["generate", undefined],
@@ -50,7 +52,7 @@ describe("cli", () => {
     }
   });
 
-  it.each(["--version", "-V"])("prints package version for %s", async (flag) => {
+  testEach(["--version", "-V"])("prints package version for %s", async (flag) => {
     const packageJson = JSON.parse(
       await fs.readFile(path.join(process.cwd(), "package.json"), "utf8")
     ) as { version: string };
@@ -71,7 +73,7 @@ describe("cli", () => {
     expect(result.stderr).toContain("Usage error: Unknown command 'scna'");
   });
 
-  it.each([
+  testEach([
     [["scan"], "Missing projectPath"],
     [["scan", "one", "two"], "exactly one projectPath"],
     [["scan", ".", "--josn"], "Unknown flag '--josn'"],
@@ -131,7 +133,7 @@ describe("cli", () => {
     expect(parsed.error.message).toContain("package.json");
   });
 
-  it.each([
+  testEach([
     ["missing path", ["apply"]],
     ["two paths", ["apply", "one", "two"]],
     ["unknown flag", ["apply", ".", "--force"]],
@@ -229,7 +231,7 @@ describe("cli", () => {
     expect(parsed.status).toBe("broken");
   });
 
-  it.each(["scan", "doctor", "generate", "suggest"])(
+  testEach(["scan", "doctor", "generate", "suggest"])(
     "%s rejects malformed package.json with an actionable message",
     async (command) => {
       const fixture = await createFixture();

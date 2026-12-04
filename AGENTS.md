@@ -13,7 +13,7 @@ This MVP is intentionally deterministic: no LLM, no external API, no database, n
 - Package manager: npm
 - Runtime: Node.js
 - Language: TypeScript
-- Tests: Vitest
+- Tests: Node.js test runner with Jest-compatible assertions and mocks
 - CLI execution: `node --import tsx src/cli.ts`
 
 ## Common commands

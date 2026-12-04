@@ -1,7 +1,9 @@
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, it } from "node:test";
+import { expect } from "expect";
+import { testEach } from "./testEach.js";
 import { validateAgents } from "../src/core/validateAgents.js";
 
 const tempDirs: string[] = [];
@@ -40,7 +42,7 @@ describe("validateAgents", () => {
     );
   });
 
-  it.each([
+  testEach([
     "Do not run npm run deploy.",
     "Never use npm run build in this project.",
     "Avoid running pnpm seed."
@@ -50,7 +52,7 @@ describe("validateAgents", () => {
     expect(result.issues).toEqual([]);
   });
 
-  it.each([
+  testEach([
     "Example: npm run deploy might publish an application.",
     "For example, pnpm seed could populate a demonstration database."
   ])("ignores explicitly hypothetical command examples: %s", async (content) => {
@@ -59,7 +61,7 @@ describe("validateAgents", () => {
     expect(result.issues).toEqual([]);
   });
 
-  it.each([
+  testEach([
     "Run `npm run missing` before finishing.",
     "```sh\nnpm run missing\n```"
   ])("validates real commands in Markdown: %s", async (content) => {
@@ -73,7 +75,7 @@ describe("validateAgents", () => {
     );
   });
 
-  it.each([
+  testEach([
     "Run npm run test -- --watch.",
     "Run pnpm test --runInBand."
   ])("recognizes commands with trailing flags: %s", async (content) => {
@@ -90,7 +92,7 @@ describe("validateAgents", () => {
     expect(result.issues).toEqual([]);
   });
 
-  it.each([
+  testEach([
     ["npm", "Run npm run test before finishing."],
     ["pnpm", "Run pnpm test before finishing."],
     ["yarn", "Run yarn test before finishing."],
@@ -154,7 +156,7 @@ describe("validateAgents", () => {
     expect(result.issues).toEqual([]);
   });
 
-  it.each([
+  testEach([
     "Express intent clearly.",
     "React to errors carefully.",
     "Do not introduce React.",
@@ -166,7 +168,7 @@ describe("validateAgents", () => {
     expect(result.issues).toEqual([]);
   });
 
-  it.each([
+  testEach([
     ["This project uses React.", "React"],
     ["Tech stack: Prisma and PostgreSQL.", "Prisma"],
     ["Framework: Next.js.", "Next.js"],

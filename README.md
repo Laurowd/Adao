@@ -47,6 +47,17 @@ To run a command without installing Adão globally:
 npx @laurowd/adao scan .
 ```
 
+### Example: catch an outdated test command
+
+If `AGENTS.md` tells the agent to run `npm run test:integration` but that script is absent from `package.json`, run `npx @laurowd/adao doctor .` to surface the mismatch before an agent follows the instruction:
+
+```text
+[error] AGENTS.md mentions `npm run test:integration`, but package.json has no "test:integration" script.
+
+Summary: 1 error, 0 warnings, 0 infos
+Status: broken
+```
+
 The five project commands cover distinct parts of the workflow:
 
 | Command | Purpose |

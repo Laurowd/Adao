@@ -1,8 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, it } from "node:test";
+import { expect } from "expect";
+import { testEach } from "./testEach.js";
 import { CliUsageError, parseCliArgs } from "../src/cliArgs.js";
 
 describe("parseCliArgs", () => {
-  it.each([
+  testEach([
     ["scan", "--json", { json: true, yes: false }],
     ["doctor", "--json", { json: true, yes: false }],
     ["generate", undefined, { json: false, yes: false }],
@@ -22,7 +24,7 @@ describe("parseCliArgs", () => {
     }
   );
 
-  it.each(["scan", "doctor", "suggest"] as const)(
+  testEach(["scan", "doctor", "suggest"] as const)(
     "accepts --json before or after the %s project path",
     (command) => {
       expect(parseCliArgs([command, "--json", "project"])).toEqual(
@@ -37,15 +39,15 @@ describe("parseCliArgs", () => {
     );
   });
 
-  it.each(["--help", "-h"])("accepts global help with %s", (flag) => {
+  testEach(["--help", "-h"])("accepts global help with %s", (flag) => {
     expect(parseCliArgs([flag])).toEqual({ kind: "global-help" });
   });
 
-  it.each(["--version", "-V"])("accepts version with %s", (flag) => {
+  testEach(["--version", "-V"])("accepts version with %s", (flag) => {
     expect(parseCliArgs([flag])).toEqual({ kind: "version" });
   });
 
-  it.each(["scan", "doctor", "generate", "suggest", "apply"] as const)(
+  testEach(["scan", "doctor", "generate", "suggest", "apply"] as const)(
     "accepts help for %s",
     (command) => {
       expect(parseCliArgs([command, "--help"])).toEqual({
@@ -59,7 +61,7 @@ describe("parseCliArgs", () => {
     }
   );
 
-  it.each([
+  testEach([
     [[], "Missing command"],
     [["unknown", "."], "Unknown command 'unknown'"],
     [["scan"], "Missing projectPath"],
