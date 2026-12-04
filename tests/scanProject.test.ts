@@ -1,15 +1,20 @@
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, it } from "node:test";
+import { expect } from "expect";
+import { ModuleMocker } from "jest-mock";
+import { testEach } from "./testEach.js";
 import { scanProject } from "../src/core/scanProject.js";
 import type { PackageManager } from "../src/core/types.js";
+
+const mocks = new ModuleMocker(globalThis);
 
 const tempDirs: string[] = [];
 
 describe("scanProject", () => {
   afterEach(async () => {
-    vi.restoreAllMocks();
+    mocks.restoreAllMocks();
     await Promise.all(
       tempDirs.splice(0).map((directory) =>
         fs.rm(directory, { recursive: true, force: true })
@@ -17,7 +22,7 @@ describe("scanProject", () => {
     );
   });
 
-  it.each([
+  testEach([
     ["pnpm-lock.yaml", "pnpm"],
     ["package-lock.json", "npm"],
     ["yarn.lock", "yarn"],
@@ -211,7 +216,7 @@ describe("scanProject", () => {
     await fs.mkdir(blockedPath);
     const originalReaddir = fs.readdir.bind(fs);
 
-    vi.spyOn(fs, "readdir").mockImplementation(async (directoryPath, options) => {
+    mocks.spyOn(fs, "readdir").mockImplementation(async (directoryPath, options) => {
       if (path.resolve(String(directoryPath)) === blockedPath) {
         throw Object.assign(new Error("permission denied"), { code: "EACCES" });
       }
