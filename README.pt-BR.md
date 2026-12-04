@@ -48,6 +48,17 @@ Para executar um comando sem instalar o Adão globalmente:
 npx @laurowd/adao scan .
 ```
 
+### Exemplo: encontre um comando de teste desatualizado
+
+Se o `AGENTS.md` mandar executar `npm run test:integration`, mas esse script não existir no `package.json`, rode `npx @laurowd/adao doctor .` para identificar a divergência antes que o agente siga a instrução. A saída da CLI aparece em inglês:
+
+```text
+[error] AGENTS.md mentions `npm run test:integration`, but package.json has no "test:integration" script.
+
+Summary: 1 error, 0 warnings, 0 infos
+Status: broken
+```
+
 Os cinco comandos de projeto cobrem partes diferentes do fluxo:
 
 | Comando | Finalidade |
